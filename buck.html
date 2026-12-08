@@ -111,14 +111,14 @@
 					<div class="row">
 						<div class="col-md-6 col-md-push-6 fh5co-intro-sub">
 							<p>A 60&nbsp;W synchronous buck converter that steps a 24&nbsp;V bus down to 12&nbsp;V at 5&nbsp;A, designed for SEE&nbsp;476 (Advanced Power Electronics) at SFU. It's built around TI's LM3150, a constant-on-time controller that drives two external MOSFETs, so we sized and laid out the entire power stage ourselves instead of relying on an integrated module.</p>
-							<p>I owned the LM3150 schematic, the component-sizing calculator, and all three PCB layouts. Rev 2 is built and working, peaking at about 95% efficiency, and Rev 1 is next for a side-by-side layout comparison. <a href="#testing">Test results &darr;</a></p>
+							<p>I owned the LM3150 schematic, the component-sizing calculator, and all three PCB layouts. We built and tested Rev 2: it regulates 12&nbsp;V at up to 5&nbsp;A and peaks at about 95% efficiency. <a href="#testing">Test results &darr;</a></p>
 						</div>
 						<div class="col-md-6 col-md-pull-6">
 							<ul class="project-facts">
 								<li><strong>Role</strong> LM3150 schematic, sizing calculator, PCB layout (3 revisions)</li>
 								<li><strong>Team</strong> Jacob Fu (protection, connectors, calculator verification), Aidan Yun (PSpice model)</li>
 								<li><strong>When</strong> Fall 2026</li>
-								<li><strong>Status</strong> Rev 2 working on the bench; Rev 1 comparison next</li>
+								<li><strong>Status</strong> Complete: Rev 2 built and tested</li>
 								<li><strong>Tools</strong> Altium Designer, Excel, PSpice for TI</li>
 								<!-- When the GitHub repo is up, uncomment: <li><strong>Files</strong> <a href="https://github.com/marlongbs-git/REPO-NAME" target="_blank">Schematics, layouts and calculator on GitHub</a></li> -->
 							</ul>
@@ -160,13 +160,12 @@
 				<div class="row">
 					<div class="col-md-12">
 						<h2 class="fh5co-uppercase-heading-sm">Highlights</h2>
-						<!-- After the Rev 1 comparison: add one line such as 'Rev 2 ran [ ] cooler / [ ] less ringing than the reference layout'. -->
 						<ul>
 							<li>Brought up Rev 2 on the bench: it regulates 12&nbsp;V from 24&nbsp;V at up to 5&nbsp;A, peaks at about 95% efficiency, switches steadily at 336&nbsp;kHz, and starts up with no overshoot</li>
 							<li>Built a component-sizing calculator from the LM3150 datasheet's design procedure, with a PASS/FAIL check on every constraint. We validated it against the datasheet's own worked example (27 of 31 values match; the 4 mismatches trace to inconsistencies in the datasheet itself) and cross-checked it against TI's own LM3150 calculator</li>
 							<li>Compared three MOSFETs in the calculator and picked the one with the <em>highest</em> R<sub>DS(on)</sub>: at 24&nbsp;V and 278&nbsp;kHz, switching and gate-drive losses dominate, so it cut estimated FET losses from 1.15&nbsp;W to 0.50&nbsp;W, about a 1-point efficiency gain at 60&nbsp;W</li>
 							<li>Redesigned the layout from TI's reference into a straight-line, 4-layer board with 35% less area (85 &times; 72.5&nbsp;mm to 100 &times; 40&nbsp;mm), a smaller switch node, and tighter input and output current loops</li>
-							<li>Fabricated both layouts so they can be compared on the bench with identical parts, plus a third revision with do-not-populate footprints for an alternate ripple-injection network</li>
+							<li>Fabricated three revisions: Rev 1 on TI's reference placement, Rev 2 on my own layout, and Rev 3 with do-not-populate footprints for an alternate ripple-injection network</li>
 							<li>Sized the output capacitor bank inside the controller's ESR window, and annotated the schematic with the design math behind every value</li>
 						</ul>
 					</div>
@@ -278,7 +277,7 @@
 						<p>All three revisions are 4-layer boards (signal / ground / ground / signal) with copper pours on both inner layers. Rev 1 followed the placement of TI's LM3150 evaluation board closely, which made it a safe, known-good starting point.</p>
 						<p>For Rev 2, I reworked the layout around the current paths. Power flows in a straight line: input connector, protection, input capacitors, FETs, inductor, output capacitors, output connector. I shrank the switch-node copper, routed traces only as wide as the package pads, and dropped vias straight into the inner ground pours to minimize the input and output current loops. The controller sits just below the FETs for short gate-drive traces.</p>
 						<p>Trace widths came from a trace-width calculator for our copper weight, sized for 2.5&nbsp;A at the input and 5&nbsp;A at the output without excess heating. The result is 35% less board area: from 85 &times; 72.5&nbsp;mm to 100 &times; 40&nbsp;mm, or 1.5&nbsp;W/cm&sup2; at full power.</p>
-						<p>We fabricated both, and we're building Rev 1 and Rev 2 with identical parts so the bench comparison isolates the layout.</p>
+						<p>We fabricated both and brought up Rev 2 for testing. The term ended before we could test Rev 1, so the comparison between the two layouts is a design comparison rather than a measured one.</p>
 					</div>
 				</div>
 				<div class="row">
@@ -299,7 +298,7 @@
 					<div class="col-md-7">
 						<h3 class="h4">7. A tunable variant</h3>
 						<p>Rev 3 is Rev 2 with a contingency. With a 12&nbsp;V output and a low-R<sub>DS(on)</sub> low-side FET, the ripple the LM3150 emulates can end up small, especially once the output ceramics shunt the polymer's ESR. TI's evaluation-board guide describes an alternate ripple-injection network that fixes this: a resistor and capacitor (R<sub>r</sub>, C<sub>r</sub>) from the switch node to the output, coupled into the feedback pin through C<sub>ac</sub>.</p>
-						<p>Rev 3 has footprints for that network, marked do-not-populate. We had it fabricated but aren't populating it for now. It's the board to reach for if we need the lower ripple of fully populated ceramics and the loop needs help to stay stable.</p>
+						<p>Rev 3 has footprints for that network, marked do-not-populate. We had it fabricated but didn't need it: Rev 2 stayed stable with the polymer capacitor alone. It's the starting point if a future build populates all the ceramics for lower ripple and the loop needs help to stay stable.</p>
 					</div>
 				</div>
 				<div class="row">
@@ -341,7 +340,7 @@
 					<div class="col-md-7">
 						<h3 class="h4">Rev 2 works</h3>
 						<p>Rev 2 powers up from 24&nbsp;V and regulates 12&nbsp;V across the full load range up to 5&nbsp;A (60&nbsp;W). Our goal for this round was functionality rather than chasing transient specs: clean, consistent switching, a controlled startup, stable regulation with only the polymer output capacitor fitted, and good efficiency.</p>
-						<p>It hit all four. Efficiency peaks at about 95% and stays above 92% through most of the range. Rev 1, built with identical parts, is next for the layout comparison.</p>
+						<p>It hit all four. Efficiency peaks at about 95% and stays above 92% through most of the range.</p>
 						<!-- TODO: add the load used for the scope captures (e.g. electronic load in CC mode at [ ] A). -->
 					</div>
 				</div>
@@ -357,7 +356,7 @@
 					<div class="col-md-5">
 						<h3 class="h4">Efficiency</h3>
 						<p>Efficiency peaks at about 95.4% near 2&nbsp;A and stays between 93% and 95% from 1&nbsp;A to 4&nbsp;A. At the full 5&nbsp;A it measured between 89.6% and 92.8% across two readings. Light load is lower, as expected, because fixed losses like gate drive matter more when little power flows.</p>
-						<p>One reading near 26&nbsp;W came in low (about 85%) against its neighbors and is being re-checked.</p>
+						<p>One reading near 26&nbsp;W came in low (about 85%) against its neighbors. It's most likely a measurement outlier, but we didn't get to re-measure it before the project ended.</p>
 						<!-- TODO: say what changed between the two full-load readings (warm-up? input voltage?), and whether the 26 W point was re-measured. -->
 					</div>
 				</div>
@@ -379,7 +378,7 @@
 						<!-- TODO: confirm the probe point. The 0-5 V swing matches the low-side gate (LG, driven from VCC = 5.95 V); the switch node itself would swing 0-24 V. -->
 						<p>The converter switches at 336&nbsp;kHz, about 20% above the 278&nbsp;kHz calculated. That's normal for constant-on-time control, where frequency shifts with the on-time constant's tolerance and with losses. Every pulse has the same width, with no missed or doubled pulses. That's the jitter the ESR-window analysis warned about, and it didn't appear with the polymer capacitor alone.</p>
 						<h3 class="h4">Output ripple</h3>
-						<p>With only the 100&nbsp;&micro;F polymer fitted, the loop stays stable and the output ripple measures about 306&nbsp;mV peak-to-peak, or 2.5% of 12&nbsp;V. Treat that as an upper bound: it was captured at the full 200&nbsp;MHz bandwidth over a 40&nbsp;ms window, which also picks up switching-edge noise. Next steps are a bandwidth-limited, AC-coupled measurement at the output capacitor, then adding the ceramics one at a time to bring ripple down.</p>
+						<p>With only the 100&nbsp;&micro;F polymer fitted, the loop stays stable and the output ripple measures about 306&nbsp;mV peak-to-peak, or 2.5% of 12&nbsp;V. Treat that as an upper bound: it was captured at the full 200&nbsp;MHz bandwidth over a 40&nbsp;ms window, which also picks up switching-edge noise. A bandwidth-limited, AC-coupled measurement at the output capacitor would give the true figure, and populating the output ceramics would bring it down further.</p>
 					</div>
 				</div>
 
@@ -408,31 +407,6 @@
 				<!-- ================= STILL TO FILL IN =================
 				     Uncomment each block as you fill it in. Put images in buck_images/ with the file names below.
 				     ===================================================== -->
-
-				<!-- ===== A. REV 1 vs REV 2 COMPARISON TABLE (replace every [ ] with a measurement) =====
-				<div class="row">
-					<div class="col-md-12">
-						<h3 class="h4">Rev 1 vs Rev 2 on the bench</h3>
-						<p>Same parts, same test setup: 24&nbsp;V input, 12&nbsp;V output.</p>
-						<div class="spec-wrap">
-							<table class="spec-table">
-								<thead>
-									<tr><th scope="col">Measurement</th><th scope="col">Rev 1 (eval-board layout)</th><th scope="col">Rev 2 (my layout)</th></tr>
-								</thead>
-								<tbody>
-									<tr><th scope="row">Efficiency at 5&nbsp;A</th><td>[ ]&nbsp;%</td><td>89.6&ndash;92.8&nbsp;%</td></tr>
-									<tr><th scope="row">Peak efficiency</th><td>[ ]&nbsp;%</td><td>95.4&nbsp;%</td></tr>
-									<tr><th scope="row">Output ripple (polymer only)</th><td>[ ]&nbsp;mVpp</td><td>[ ]&nbsp;mVpp</td></tr>
-									<tr><th scope="row">Switch-node overshoot / ringing</th><td>[ ]&nbsp;V at [ ]&nbsp;MHz</td><td>[ ]&nbsp;V at [ ]&nbsp;MHz</td></tr>
-									<tr><th scope="row">Switching frequency</th><td>[ ]&nbsp;kHz</td><td>336&nbsp;kHz</td></tr>
-									<tr><th scope="row">Hottest part at 5&nbsp;A</th><td>[ ]&nbsp;&deg;C ([part])</td><td>[ ]&nbsp;&deg;C ([part])</td></tr>
-									<tr><th scope="row">Board area</th><td>61.6&nbsp;cm&sup2;</td><td>40.0&nbsp;cm&sup2;</td></tr>
-								</tbody>
-							</table>
-						</div>
-					</div>
-				</div>
-				===== end A ===== -->
 
 				<!-- ===== E. THERMAL IMAGE (optional, buck_images/test_thermal.jpg) =====
 				<div class="row">
